@@ -1,0 +1,30 @@
+name: Publicar juego
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o ajolote-vs-tacos-github.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+        working-directory: ajolote-vs-tacos-github
+      - run: npm run build
+        working-directory: ajolote-vs-tacos-github
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ajolote-vs-tacos-github/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
